@@ -1,0 +1,31 @@
+tools:
+  - name: ViraLM
+    enabled: true
+    env_manager: conda
+    env_name: viralm
+    executable_path: python
+    plugin: plugins.viralm_runner:ViraLMRunner
+    output_subdir: viralm
+    extra_args:
+      - --batch-size
+      - "8"
+
+  - name: geNomad
+    enabled: true
+    env_manager: mamba
+    env_name: genomad
+    executable_path: genomad
+    plugin: plugins.genomad_runner:GeNomadRunner
+    output_subdir: genomad
+    extra_args:
+      - --splits
+      - "8"
+
+  - name: 4CAC
+    enabled: false
+    env_manager: shell
+    env_name: ""
+    executable_path: /path/to/4cac
+    plugin: plugins.fourcac_runner:FourCACRunner
+    output_subdir: 4cac
+    extra_args: []
