@@ -20,6 +20,9 @@ class ToolConfig:
     plugin: str = ""
     output_subdir: str = ""
     extra_args: list[str] = field(default_factory=list)
+    script_path: str = ""
+    database_path: str = ""
+    install_hint: str = ""
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "ToolConfig":
@@ -32,6 +35,9 @@ class ToolConfig:
             plugin=str(data.get("plugin", "")),
             output_subdir=str(data.get("output_subdir", data.get("name", "").lower())),
             extra_args=list(data.get("extra_args", [])),
+            script_path=str(data.get("script_path", "")),
+            database_path=str(data.get("database_path", "")),
+            install_hint=str(data.get("install_hint", "")),
         )
         cfg.validate()
         return cfg

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import abc
 import logging
+import os
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -10,6 +11,14 @@ import pandas as pd
 
 
 logger = logging.getLogger(__name__)
+
+
+SANITIZED_ENV_KEYS = {
+    "PYTHONHOME",
+    "PYTHONPATH",
+    "PYTHONUSERBASE",
+    "UV_ACTIVE",
+}
 
 
 class BaseToolRunner(abc.ABC):
@@ -30,17 +39,30 @@ class BaseToolRunner(abc.ABC):
     def run(self, fasta_path: str | Path, output_dir: str | Path) -> pd.DataFrame:
         """Execute the tool and parse output into a standardized DataFrame."""
         output_path = Path(output_dir)
-        output_path.mkdir(parents=True, exist_ok=True)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
 
         cmd = self.build_command(fasta_path=fasta_path, output_dir=output_path)
         logger.info("[%s] Running command: %s", self.name, " ".join(cmd))
 
         try:
+            child_env = os.environ.copy()
+
+            virtual_env = child_env.get("VIRTUAL_ENV")
+            if virtual_env:
+                venv_bin = str(Path(virtual_env) / "bin")
+                path_parts = child_env.get("PATH", "").split(":")
+                path_parts = [part for part in path_parts if part and part != venv_bin]
+                child_env["PATH"] = ":".join(path_parts)
+
+            for key in SANITIZED_ENV_KEYS:
+                child_env.pop(key, None)
+
             result = subprocess.run(
                 cmd,
                 check=False,
                 capture_output=True,
                 text=True,
+                env=child_env,
             )
         except OSError as exc:
             logger.exception("[%s] Failed to launch process", self.name)

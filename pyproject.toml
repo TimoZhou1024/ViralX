@@ -14,8 +14,11 @@ dependencies = [
 requires = ["hatchling>=1.25.0"]
 build-backend = "hatchling.build"
 
-[tool.uv]
-dev-dependencies = [
+[tool.hatch.build.targets.wheel]
+packages = ["core", "plugins", "ui"]
+
+[dependency-groups]
+dev = [
   "pytest>=8.2.0",
   "ruff>=0.5.0"
 ]

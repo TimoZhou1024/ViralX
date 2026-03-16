@@ -5,18 +5,34 @@ tools:
     env_name: viralm
     executable_path: python
     plugin: plugins.viralm_runner:ViraLMRunner
+    script_path: /home/timo/ViralX/ViraLM/viralm.py
+    database_path: /home/timo/benchmark_extend/ViraLM/model
     output_subdir: viralm
+    install_hint: |
+      git clone https://github.com/ChengPENG-wolf/ViraLM.git
+      cd ViraLM
+      conda env create -f viralm.yaml -n viralm
+      conda activate viralm
+      gdown --id 1EQVPmFbpLGrBLU0xCtZBpwvXrtrRxic1
+      tar -xzvf model.tar.gz -C .
+      rm model.tar.gz
     extra_args:
-      - --batch-size
+      - --batch_size
       - "8"
 
   - name: geNomad
     enabled: true
-    env_manager: mamba
+    env_manager: conda
     env_name: genomad
     executable_path: genomad
     plugin: plugins.genomad_runner:GeNomadRunner
+    database_path: /home/timo/ViralX/genomad_db
     output_subdir: genomad
+    install_hint: |
+      conda create -n genomad -c conda-forge -c bioconda genomad
+      conda activate genomad
+      genomad --help
+      genomad download-database /path/to/genomad_db
     extra_args:
       - --splits
       - "8"
